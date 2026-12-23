@@ -1,0 +1,44 @@
+<section class="paper">
+  <div class="rule" aria-hidden="true"></div>
+  <div class="words">
+    <h2 class="big">Fill the map.</h2>
+    <p class="text">
+      It begins as pale paper. Where you have walked, the ink and the colour come in: rivers, ridges, reefs. Build a
+      cairn on a high place, and the land around it opens up.
+    </p>
+  </div>
+  <img
+    src="/cartographer/img/map.webp"
+    alt="The map in the game: the walked part of Grand Port in full colour, the rest still pale"
+    width="1656"
+    height="718"
+    loading="lazy"
+  />
+  <div class="rule" aria-hidden="true"></div>
+</section>
+
+<style>
+  .rule {
+    height: 10px;
+    box-sizing: border-box;
+    border-block: var(--line);
+    background: repeating-linear-gradient(90deg, var(--ink) 0 30px, var(--paper) 30px 60px);
+  }
+  .words {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 22px 6vw;
+    padding: clamp(44px, 5vw, 80px) var(--pad) clamp(32px, 3vw, 48px);
+  }
+  p { flex: 1 1 320px; max-width: 600px; }
+  img {
+    box-sizing: border-box;
+    width: 100%;
+    height: clamp(440px, 43.3vw, 1000px);
+    border-top: var(--line);
+    object-fit: cover;
+    object-position: 59% 50%;
+  }
+</style>

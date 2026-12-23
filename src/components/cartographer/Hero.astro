@@ -1,0 +1,87 @@
+---
+const LONGITUDES = ['57°42’', '57°43’', '57°44’', '57°45’'];
+const LATITUDES = ['20°21’', '20°22’', '20°23’'];
+---
+<header class="chart paper">
+  <div class="band top" aria-hidden="true"></div>
+  <div class="band bottom" aria-hidden="true"></div>
+  <div class="band left" aria-hidden="true"></div>
+  <div class="band right" aria-hidden="true"></div>
+  <div class="degrees top" aria-hidden="true">{LONGITUDES.map((d) => <span>{d}</span>)}</div>
+  <div class="degrees bottom" aria-hidden="true">{LONGITUDES.map((d) => <span>{d}</span>)}</div>
+  <div class="degrees side left" aria-hidden="true">{[...LATITUDES].reverse().map((d) => <span>{d}</span>)}</div>
+  <div class="degrees side right" aria-hidden="true">{LATITUDES.map((d) => <span>{d}</span>)}</div>
+
+  <div class="scene">
+    <img
+      class="fill"
+      src="/cartographer/img/fleet.webp"
+      alt="Three Dutch ships at anchor on a still sea at dawn"
+      width="1820"
+      height="1024"
+      fetchpriority="high"
+    />
+    <div class="words">
+      <h1>The Cartographer<br />of Mauritius</h1>
+      <div class="foot">
+        <p>September 1598. A Dutch fleet lies in the bay, and the map of this shore is yours to draw.</p>
+        <a class="button" href="#teaser">Watch the teaser</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .chart { position: relative; padding: clamp(36px, 3vw, 42px); }
+
+  /* The black and white border of a sea chart, as on the game's own map */
+  .band {
+    position: absolute;
+    box-sizing: border-box;
+    border: var(--line);
+    background: repeating-linear-gradient(90deg, var(--ink) 0 30px, transparent 30px 60px);
+  }
+  .band.top, .band.bottom { left: 6px; right: 6px; height: 9px; }
+  .band.left, .band.right {
+    top: 6px;
+    bottom: 6px;
+    width: 9px;
+    background: repeating-linear-gradient(180deg, var(--ink) 0 30px, transparent 30px 60px);
+  }
+  .band.top { top: 6px; }
+  .band.bottom { bottom: 6px; }
+  .band.left { left: 6px; }
+  .band.right { right: 6px; }
+
+  .degrees {
+    position: absolute;
+    left: 34px;
+    right: 34px;
+    height: 20px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    line-height: 20px;
+  }
+  .degrees.top { top: 16px; }
+  .degrees.bottom { bottom: 16px; }
+  .degrees.side { top: 60px; bottom: 60px; width: 20px; height: auto; writing-mode: vertical-rl; }
+  .degrees.left { left: 15px; right: auto; transform: rotate(180deg); }
+  .degrees.right { right: 15px; left: auto; }
+
+  .scene { grid-template-rows: clamp(700px, 54vw, 1000px); border: var(--line); }
+  .fill { object-position: 60% 50%; }
+  .words {
+    box-sizing: border-box;
+    padding: clamp(18px, 3.4vw, 54px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 40px;
+    color: var(--ink-on-picture);
+  }
+  h1 { font-size: clamp(46px, 9vw, 150px); line-height: 0.92; letter-spacing: -0.02em; }
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 20px 40px; }
+  .foot p { max-width: 560px; font-size: clamp(22px, 2.3vw, 34px); line-height: 1.22; text-wrap: balance; }
+  .button { flex: none; }
+</style>

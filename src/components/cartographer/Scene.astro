@@ -1,0 +1,48 @@
+---
+interface Props {
+  title: string;
+  picture: string;
+  alt: string;
+  position?: string;
+  /** Height of the scene, any CSS length. */
+  height: string;
+  /** Which side the words stand on. */
+  side?: 'left' | 'right';
+}
+
+const { title, picture, alt, position = '50% 50%', height, side = 'left' } = Astro.props;
+---
+<section class="scene" style={`grid-template-rows: ${height}`}>
+  <img
+    class="fill"
+    src={`/cartographer/img/${picture}.webp`}
+    alt={alt}
+    width="1920"
+    height="1080"
+    loading="lazy"
+    style={`object-position: ${position}`}
+  />
+  <div class="shade" aria-hidden="true"></div>
+  <div class:list={['words', side]}>
+    <h2 class="big">{title}</h2>
+    <p class="text"><slot /></p>
+  </div>
+</section>
+
+<style>
+  .shade {
+    background: linear-gradient(0deg, rgba(18, 12, 7, 0.86) 0%, rgba(18, 12, 7, 0.62) 28%, rgba(18, 12, 7, 0) 62%);
+  }
+  .words {
+    align-self: end;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 760px;
+    padding: var(--pad);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    color: var(--cream);
+  }
+  .right { justify-self: end; max-width: 640px; }
+</style>
