@@ -1,0 +1,40 @@
+---
+import { INVENTED_THINGS, TRUE_THINGS } from '../../data/cartographer';
+---
+<section>
+  <div class="side paper">
+    <h2>What is true</h2>
+    <ul>
+      {TRUE_THINGS.map(({ text, sources }) => (
+        <li>
+          {text}{' '}
+          <cite>({sources.map(({ label, url }, i) => <>{i > 0 && '; '}<a href={url}>{label}</a></>)})</cite>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <div class="side invented">
+    <h2>What is invented</h2>
+    <ul>{INVENTED_THINGS.map((text) => <li>{text}</li>)}</ul>
+  </div>
+</section>
+
+<style>
+  section { display: flex; flex-wrap: wrap; }
+  .side {
+    flex: 1 1 380px;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: clamp(52px, 6vw, 104px) var(--pad);
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+  }
+  .invented { background: var(--mist); font-style: italic; }
+  h2 { font-size: clamp(40px, 4.6vw, 68px); line-height: 1.02; letter-spacing: -0.01em; }
+  ul { padding: 0; list-style: none; display: flex; flex-direction: column; gap: 22px; max-width: 640px; }
+  li { font-size: clamp(19px, 1.5vw, 22px); line-height: 1.45; text-wrap: pretty; }
+  .invented li:first-child { font-size: clamp(26px, 2.3vw, 34px); line-height: 1.25; }
+  cite { font-style: italic; }
+  a:hover { color: var(--mark); }
+</style>

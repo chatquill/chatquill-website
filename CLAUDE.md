@@ -25,8 +25,8 @@ npm run test:e2e      # Playwright E2E tests (auto-starts dev server)
 
 ```bash
 npm run lint       # Must exit 0
-npm test           # All 52 unit tests must pass
-npm run test:e2e   # All 49 E2E tests must pass
+npm test           # All 57 unit tests must pass
+npm run test:e2e   # All 55 E2E tests must pass
 ```
 
 The pre-push git hook (`.githooks/pre-push`) enforces this automatically, but run them manually first to catch failures early. Never skip or bypass the hook (`--no-verify`).
@@ -98,6 +98,7 @@ coverGlow: 'rgba(...)'
 - `/blog/[slug]` — generated at build time via `getStaticPaths()` from the `blog` content collection
 - `/skills` — static list of Claude skills/plugins (edit the `skills` array in `skills.astro`)
 - `/contact` — static about/contact page
+- `/cartographer` — the page of the game *The Cartographer of Mauritius*. It has its own layout (`CartographerLayout.astro`), components (`src/components/cartographer/`), fonts and pictures (`public/cartographer/`) and uses none of the blog's styles. Its texts, sources and the `FOLLOW_LINK` setting are in `src/data/cartographer.ts`
 
 Category filtering on the homepage uses the browser History API and does not cause a full navigation.
 

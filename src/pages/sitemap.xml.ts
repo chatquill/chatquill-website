@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 
 export async function GET({ site }: APIContext) {
   const posts = await getCollection('blog');
-  const paths = ['/', '/skills', '/contact', ...posts.map((p) => `/blog/${p.slug}`)];
+  const paths = ['/', '/skills', '/contact', '/cartographer', ...posts.map((p) => `/blog/${p.slug}`)];
   const urls = paths.map((p) => `<url><loc>${new URL(p, site).href}</loc></url>`).join('');
 
   return new Response(

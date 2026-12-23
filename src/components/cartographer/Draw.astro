@@ -1,0 +1,86 @@
+---
+import { ANIMALS } from '../../data/cartographer';
+---
+<section class="paper">
+  <div class="pair">
+    <div class="seen">
+      <img
+        src="/cartographer/img/dodo.webp"
+        alt="A dodo standing in the forest in the game"
+        width="1180"
+        height="1044"
+        loading="lazy"
+      />
+    </div>
+    <div class="drawn">
+      <img
+        src="/cartographer/img/ink-dodo.webp"
+        alt="The same bird as a pen drawing in the sketchbook"
+        width="899"
+        height="882"
+        loading="lazy"
+      />
+      <div class="words">
+        <h2 class="big">Draw.</h2>
+        <p class="text">
+          Come close and stay quiet. These birds have never learned to fear people. Take out your pen, and the dodo goes
+          down on the page.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="animals">
+    <p>Eight animals wait for your pen. Five of them still live in Mauritius today.</p>
+    <ul>
+      {ANIMALS.map(({ name, file, alt, width, height, livesToday }) => (
+        <li>
+          <img src={`/cartographer/img/${file}.webp`} alt={alt} width={width} height={height} loading="lazy" />
+          <span class="name">{name.split(' ').map((word) => <><span>{word}</span>{' '}</>)}</span>
+          <span class:list={['fate', { gone: !livesToday }]}>{livesToday ? 'still here' : 'gone'}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .pair { display: flex; flex-wrap: wrap; }
+  .seen { flex: 3 1 460px; min-width: 0; position: relative; min-height: clamp(340px, 52vw, 960px); }
+  .seen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+  .drawn {
+    flex: 2 1 340px;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: clamp(28px, 4vw, 64px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 28px;
+  }
+  .drawn img { width: 100%; height: clamp(260px, 27vw, 460px); object-fit: contain; }
+  .words { display: flex; flex-direction: column; gap: 20px; }
+
+  .animals {
+    display: flex;
+    flex-direction: column;
+    gap: 44px;
+    padding: clamp(48px, 5vw, 84px) var(--pad);
+    border-top: var(--line);
+  }
+  .animals p { max-width: 900px; font-size: clamp(28px, 3vw, 46px); line-height: 1.15; text-wrap: balance; }
+  ul {
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+    gap: 40px 24px;
+    text-align: center;
+  }
+  li img { width: 100%; height: 150px; object-fit: contain; object-position: bottom; margin-bottom: 10px; }
+  .name, .fate { display: block; }
+  .name { font-family: 'Italianno', cursive; font-size: 38px; line-height: 1; }
+  .name span { white-space: nowrap; }
+  .fate { font-style: italic; font-size: 20px; line-height: 1.25; color: #2f4a2a; }
+  .gone { color: #7c2015; }
+</style>

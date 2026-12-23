@@ -1,0 +1,96 @@
+---
+// Without scripts the video keeps its own controls; the script swaps them for the large play button.
+---
+<section id="teaser" class="scene" aria-label="Teaser">
+  <video
+    class="fill"
+    src="/cartographer/teaser.mp4"
+    poster="/cartographer/img/bay.webp"
+    width="1280"
+    height="720"
+    preload="none"
+    controls
+    playsinline
+    aria-label="Teaser of The Cartographer of Mauritius, one minute"
+  ></video>
+  <button type="button" aria-label="Play the teaser" hidden>
+    <svg aria-hidden="true" viewBox="0 0 40 40"><path d="M8 4 L36 20 L8 36 Z"></path></svg>
+  </button>
+  <p role="status" hidden>The teaser. One minute, with music.</p>
+</section>
+
+<script>
+  const section = document.querySelector<HTMLElement>('#teaser');
+  const video = section?.querySelector('video');
+  const button = section?.querySelector('button');
+  const note = section?.querySelector('p');
+
+  if (section && video && button && note) {
+    const showPoster = () => {
+      section.classList.remove('playing');
+      video.controls = false;
+      video.tabIndex = -1;
+      button.hidden = false;
+      note.hidden = false;
+    };
+
+    button.addEventListener('click', () => {
+      section.classList.add('playing');
+      video.controls = true;
+      video.tabIndex = 0;
+      button.hidden = true;
+      note.hidden = true;
+      video.focus();
+      // If the browser refuses to start it, the video's own controls are there to press
+      video.play().catch(() => undefined);
+    });
+
+    video.addEventListener('ended', () => {
+      const hadFocus = document.activeElement === video;
+      // Loading again brings the poster back
+      video.load();
+      showPoster();
+      if (hadFocus) button.focus();
+    });
+
+    video.addEventListener('error', () => {
+      note.textContent = 'The teaser could not be loaded. Please try again later.';
+      note.hidden = false;
+    });
+
+    showPoster();
+  }
+</script>
+
+<style>
+  .scene { grid-template-rows: clamp(460px, 56.25vw, 1080px); }
+  .fill { object-position: 62% 50%; }
+  .playing .fill { object-fit: contain; }
+  .fill:focus-visible { outline-offset: -3px; }
+  button {
+    place-self: center;
+    width: clamp(96px, 9vw, 136px);
+    height: clamp(96px, 9vw, 136px);
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border: var(--line);
+    border-radius: 50%;
+    box-shadow: 0 0 0 6px var(--paper);
+    background: var(--paper);
+    cursor: pointer;
+  }
+  button:hover { background: var(--cream); }
+  button:focus-visible { outline-offset: 9px; outline-color: var(--cream); }
+  svg { width: 46%; height: 46%; margin-left: 8%; }
+  path { fill: var(--mark); }
+  p {
+    align-self: end;
+    justify-self: start;
+    padding: 10px 20px;
+    background: var(--paper);
+    font-size: 20px;
+    line-height: 1.3;
+  }
+  button[hidden], p[hidden] { display: none; }
+</style>

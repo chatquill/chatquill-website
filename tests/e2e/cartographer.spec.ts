@@ -1,0 +1,78 @@
+import { test, expect, type Page } from '@playwright/test';
+
+/** Scrolls every lazy picture into view and returns the addresses of those that did not load. */
+async function brokenPictures(page: Page): Promise<string[]> {
+  for (const img of await page.locator('img').all()) {
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete)).toBe(true);
+  }
+  return page.locator('img').evaluateAll((els) =>
+    (els as HTMLImageElement[]).filter((el) => el.naturalWidth === 0).map((el) => el.src),
+  );
+}
+
+test.describe('The Cartographer of Mauritius page', () => {
+  test('has its own title and none of the blog around it', async ({ page }) => {
+    await page.goto('/cartographer');
+    await expect(page).toHaveTitle('The Cartographer of Mauritius');
+    await expect(page.locator('h1')).toContainText('The Cartographer');
+    await expect(page.locator('nav')).toHaveCount(0);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://chatquill.dev/cartographer');
+  });
+
+  test('loads nothing from other sites and has no broken pictures', async ({ page, baseURL }) => {
+    const outside: string[] = [];
+    page.on('request', (r) => {
+      if (/^https?:/.test(r.url()) && !r.url().startsWith(baseURL!)) outside.push(r.url());
+    });
+    await page.goto('/cartographer');
+    expect(await brokenPictures(page)).toEqual([]);
+    expect(outside).toEqual([]);
+  });
+
+  test('does not scroll sideways on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto('/cartographer');
+    const tooWide = await page.locator('h1, h2, p, img, video, a, li, footer').evaluateAll((els) =>
+      els.filter((el) => el.getBoundingClientRect().right > innerWidth + 1).map((el) => el.outerHTML.slice(0, 80)),
+    );
+    expect(tooWide).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  });
+
+  test('loads the teaser only when it is asked for, and plays it with sound', async ({ page }) => {
+    const videoRequests: string[] = [];
+    page.on('request', (r) => {
+      if (r.url().endsWith('.mp4')) videoRequests.push(r.url());
+    });
+    await page.goto('/cartographer');
+    const play = page.getByRole('button', { name: 'Play the teaser' });
+    const video = page.locator('#teaser video');
+    await play.scrollIntoViewIfNeeded();
+    await expect(video).toHaveJSProperty('paused', true);
+    expect(videoRequests).toEqual([]);
+
+    await play.focus();
+    await page.keyboard.press('Enter');
+
+    await expect(play).toBeHidden();
+    await expect(video).toHaveJSProperty('controls', true);
+    await expect(video).toHaveJSProperty('paused', false);
+    await expect(video).toHaveJSProperty('muted', false);
+    expect(videoRequests.length).toBeGreaterThan(0);
+  });
+
+  test('moves nothing by itself with reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/cartographer');
+    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe('auto');
+    await expect(page.locator('#teaser video')).toHaveJSProperty('paused', true);
+  });
+
+  test('shows no follow link while none is set', async ({ page }) => {
+    await page.goto('/cartographer');
+    await expect(page.getByRole('heading', { name: 'The game is in the making.' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Follow the game' })).toHaveCount(0);
+  });
+});
