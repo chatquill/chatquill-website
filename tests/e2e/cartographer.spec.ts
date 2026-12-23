@@ -60,6 +60,22 @@ test.describe('The Cartographer of Mauritius page', () => {
     await expect(video).toHaveJSProperty('paused', false);
     await expect(video).toHaveJSProperty('muted', false);
     expect(videoRequests.length).toBeGreaterThan(0);
+    await expect(page.locator('#teaser [role="status"]')).toBeHidden();
+  });
+
+  test('says that the teaser is loading, and says so when it cannot be loaded', async ({ page }) => {
+    let fail = () => {};
+    const held = new Promise<void>((resolve) => { fail = resolve; });
+    await page.route('**/*.mp4', async (route) => {
+      await held;
+      await route.abort();
+    });
+    await page.goto('/cartographer');
+    await page.getByRole('button', { name: 'Play the teaser' }).click();
+    const note = page.locator('#teaser [role="status"]');
+    await expect(note).toHaveText('Loading the teaser…');
+    fail();
+    await expect(note).toHaveText('The teaser could not be loaded. Please try again later.');
   });
 
   test('moves nothing by itself with reduced motion', async ({ page }) => {
