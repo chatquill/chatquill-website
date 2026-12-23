@@ -26,7 +26,7 @@ npm run test:e2e      # Playwright E2E tests (auto-starts dev server)
 ```bash
 npm run lint       # Must exit 0
 npm test           # All 57 unit tests must pass
-npm run test:e2e   # All 55 E2E tests must pass
+npm run test:e2e   # All 56 E2E tests must pass
 ```
 
 The pre-push git hook (`.githooks/pre-push`) enforces this automatically, but run them manually first to catch failures early. Never skip or bypass the hook (`--no-verify`).

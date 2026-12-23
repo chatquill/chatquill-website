@@ -4,7 +4,6 @@
 <section id="teaser" class="scene" aria-label="Teaser">
   <video
     class="fill"
-    src="/cartographer/teaser.mp4"
     poster="/cartographer/img/bay.webp"
     width="1280"
     height="720"
@@ -12,7 +11,10 @@
     controls
     playsinline
     aria-label="Teaser of The Cartographer of Mauritius, one minute"
-  ></video>
+  >
+    <source src="/cartographer/teaser-720.mp4" type="video/mp4" media="(min-width: 800px)" />
+    <source src="/cartographer/teaser-480.mp4" type="video/mp4" />
+  </video>
   <button type="button" aria-label="Play the teaser" hidden>
     <svg aria-hidden="true" viewBox="0 0 40 40"><path d="M8 4 L36 20 L8 36 Z"></path></svg>
   </button>
@@ -26,7 +28,10 @@
   const note = section?.querySelector('p');
 
   if (section && video && button && note) {
+    const invitation = note.textContent;
     const showPoster = () => {
+      note.textContent = invitation;
+      video.preload = 'none';
       section.classList.remove('playing');
       video.controls = false;
       video.tabIndex = -1;
@@ -34,29 +39,40 @@
       note.hidden = false;
     };
 
+    // Start fetching as soon as someone is about to press play, never before
+    const warmUp = () => { video.preload = 'auto'; };
+    button.addEventListener('pointerenter', warmUp);
+    button.addEventListener('focus', warmUp);
+    document.querySelector('a[href="#teaser"]')?.addEventListener('click', warmUp);
+
     button.addEventListener('click', () => {
       section.classList.add('playing');
       video.controls = true;
       video.tabIndex = 0;
       button.hidden = true;
-      note.hidden = true;
+      note.textContent = 'Loading the teaser…';
       video.focus();
       // If the browser refuses to start it, the video's own controls are there to press
-      video.play().catch(() => undefined);
+      video.play().catch((error: DOMException) => {
+        if (error.name === 'NotAllowedError') note.hidden = true;
+      });
     });
+
+    video.addEventListener('playing', () => { note.hidden = true; });
 
     video.addEventListener('ended', () => {
       const hadFocus = document.activeElement === video;
       // Loading again brings the poster back
-      video.load();
       showPoster();
+      video.load();
       if (hadFocus) button.focus();
     });
 
+    // A missing file is reported by its <source>, and that event does not bubble, so listen on the way down
     video.addEventListener('error', () => {
       note.textContent = 'The teaser could not be loaded. Please try again later.';
       note.hidden = false;
-    });
+    }, true);
 
     showPoster();
   }
@@ -92,5 +108,7 @@
     font-size: 20px;
     line-height: 1.3;
   }
+  /* Clear of the controls while it loads, and in front: Chrome paints a video with controls over its neighbours */
+  .playing p { align-self: start; position: relative; z-index: 1; }
   button[hidden], p[hidden] { display: none; }
 </style>
