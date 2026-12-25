@@ -91,4 +91,42 @@ test.describe('The Cartographer of Mauritius page', () => {
     await expect(page.getByRole('heading', { name: 'The game is in the making.' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Follow the game' })).toHaveCount(0);
   });
+
+  test('lets a visitor discover the map by click, by key and by itself', async ({ page }) => {
+    await page.goto('/cartographer');
+    const map = page.locator('#map canvas');
+    const note = page.locator('#map [role="status"]');
+    await map.scrollIntoViewIfNeeded();
+    await expect(page.getByRole('button', { name: 'Walk for me' })).toBeVisible();
+    await expect(note).toHaveText('Click or tap the paper, and you walk there.');
+
+    await map.focus();
+    for (let i = 0; i < 8; i++) {
+      await page.keyboard.press('ArrowLeft');
+      await page.waitForTimeout(300);
+    }
+    await expect(note).toHaveText('The Ebony Forest is on your map: 2 of 8 regions.');
+
+    await page.getByRole('button', { name: 'Start again' }).click();
+    await expect(note).toHaveText('Click or tap the paper, and you walk there.');
+    const box = (await map.boundingBox())!;
+    await map.click({ position: { x: box.width * 0.592, y: box.height * 0.72 } });
+    await expect(note).toHaveText('The Ebony Forest is on your map: 2 of 8 regions.');
+  });
+
+  test('draws the whole map at once with reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/cartographer');
+    await page.locator('#map canvas').scrollIntoViewIfNeeded();
+    await page.getByRole('button', { name: 'Walk for me' }).click();
+    await expect(page.locator('#map [role="status"]')).toHaveText('All of Grand Port is on your map.');
+  });
+
+  test('says so when the map cannot be loaded', async ({ page }) => {
+    await page.route('**/map-grand-port.json', (route) => route.abort());
+    await page.goto('/cartographer');
+    await page.locator('#map canvas').scrollIntoViewIfNeeded();
+    await expect(page.locator('#map [role="status"]')).toHaveText('The map could not be loaded. Please try again later.');
+    await expect(page.getByRole('button', { name: 'Walk for me' })).toBeHidden();
+  });
 });

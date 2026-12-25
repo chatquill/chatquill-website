@@ -1,21 +1,72 @@
-<section class="paper">
+---
+// The visitor walks over the map of the game. Map and script come only when the section is near.
+// tools/chart/web_sheet.py of the game writes map-grand-port.json and its painting.
+---
+<section id="map" class="paper">
   <div class="rule" aria-hidden="true"></div>
   <div class="words">
     <h2 class="big">Fill the map.</h2>
     <p class="text">
-      It begins as pale paper. Where you have walked, the ink and the colour come in: rivers, ridges, reefs. Build a
-      cairn on a high place, and the land around it opens up.
+      It begins as pale paper. Where you walk, the ink and the colour come in. Reach the great ebony or the top of Lion
+      Mountain, and the whole region around it is drawn. This is the map of the game: try it.
     </p>
   </div>
-  <img
-    src="/cartographer/img/map.webp"
-    alt="The map in the game: the walked part of Grand Port in full colour, the rest still pale"
-    width="1656"
-    height="718"
-    loading="lazy"
-  />
+  <div class="sheet">
+    <canvas
+      tabindex="0"
+      role="application"
+      aria-label="Map of Grand Port. Walk with the arrow keys, or press Walk for me below."
+      aria-describedby="map-note"
+    ></canvas>
+    <p id="map-note" role="status">Click or tap the paper, and you walk there.</p>
+    <noscript><img src="/cartographer/img/map-grand-port.webp" alt="The painted map of Grand Port" width="1600" height="900" /></noscript>
+  </div>
+  <div class="doing" hidden>
+    <button type="button" class="button" data-tour>Walk for me</button>
+    <button type="button" class="button" data-again>Start again</button>
+    <p>You walk far quicker here than in the game.</p>
+  </div>
   <div class="rule" aria-hidden="true"></div>
 </section>
+
+<script>
+  import { startWalk } from './mapWalk';
+
+  const section = document.querySelector<HTMLElement>('#map');
+  const canvas = section?.querySelector('canvas');
+  const note = section?.querySelector<HTMLElement>('[role="status"]');
+  const doing = section?.querySelector<HTMLElement>('.doing');
+  const tour = section?.querySelector<HTMLButtonElement>('[data-tour]');
+  const again = section?.querySelector<HTMLButtonElement>('[data-again]');
+
+  async function open() {
+    if (!canvas || !note || !doing || !tour || !again) return;
+    try {
+      const painting = new Image();
+      painting.src = '/cartographer/img/map-grand-port.webp';
+      const [answer] = await Promise.all([
+        fetch('/cartographer/map-grand-port.json'),
+        painting.decode(),
+        // The names are drawn into the picture, so the lettering has to be there first
+        document.fonts.load("30px 'IM Fell English'"),
+        document.fonts.load("italic 27px 'IM Fell English'"),
+      ]);
+      if (!answer.ok) throw new Error(`The map answered ${answer.status}`);
+      startWalk({ canvas, note, tour, again }, await answer.json(), painting);
+      doing.hidden = false;
+    } catch {
+      note.textContent = 'The map could not be loaded. Please try again later.';
+    }
+  }
+
+  if (section) {
+    new IntersectionObserver((entries, observer) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      open();
+    }, { rootMargin: '600px' }).observe(section);
+  }
+</script>
 
 <style>
   .rule {
@@ -32,13 +83,27 @@
     gap: 22px 6vw;
     padding: clamp(44px, 5vw, 80px) var(--pad) clamp(32px, 3vw, 48px);
   }
-  p { flex: 1 1 320px; max-width: 600px; }
-  img {
+  .words p { flex: 1 1 320px; max-width: 600px; }
+  .sheet { display: grid; border-block: var(--line); }
+  .sheet > * { grid-area: 1 / 1; }
+  canvas { display: block; width: 100%; height: clamp(460px, 56.25vw, 1000px); cursor: pointer; }
+  canvas:focus-visible { outline-offset: -3px; }
+  .sheet p {
+    align-self: end;
+    justify-self: start;
+    max-width: calc(100% - 40px);
     box-sizing: border-box;
-    width: 100%;
-    height: clamp(440px, 43.3vw, 1000px);
-    border-top: var(--line);
-    object-fit: cover;
-    object-position: 59% 50%;
+    padding: 10px 20px;
+    border: var(--line);
+    border-width: 1.5px 1.5px 0 0;
+    background: var(--paper);
+    font-size: 20px;
+    line-height: 1.3;
+    pointer-events: none;
   }
+  .sheet img { width: 100%; height: auto; }
+  .doing { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; padding: 24px var(--pad); }
+  .doing[hidden] { display: none; }
+  button { border: 0; font-family: inherit; cursor: pointer; }
+  .doing p { font-size: 20px; font-style: italic; }
 </style>
