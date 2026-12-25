@@ -65,6 +65,9 @@ describe('discovering the map', () => {
       const way = map.route(sheet.start, placeIn(region.name));
       expect(way.length, region.name).toBeGreaterThan(3);
       expect(way.every((p) => sheet.play[map.cellAt(p)] === '1')).toBe(true);
+      const walker = new Discovery(sheet);
+      for (const p of way) walker.visit(p);
+      expect(walker.complete.has(regionNamed(region.name)), `${region.name} is drawn on arrival`).toBe(true);
     }
   });
 
