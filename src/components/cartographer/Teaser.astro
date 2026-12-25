@@ -69,7 +69,10 @@
     });
 
     // A missing file is reported by its <source>, and that event does not bubble, so listen on the way down
-    video.addEventListener('error', () => {
+    // The browser also reports a <source> it skips because the screen is too small; only the last one means failure
+    const lastSource = video.querySelector('source:last-of-type');
+    video.addEventListener('error', ({ target }) => {
+      if (target !== video && target !== lastSource) return;
       note.textContent = 'The teaser could not be loaded. Please try again later.';
       note.hidden = false;
     }, true);

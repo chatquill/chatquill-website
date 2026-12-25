@@ -1,0 +1,50 @@
+---
+import { SECTIONS } from '../../data/cartographer';
+---
+<nav class="paper" aria-label="Sections">
+  <ul>
+    {SECTIONS.map(({ id, name }) => <li><a href={`#${id}`}>{name}</a></li>)}
+  </ul>
+</nav>
+
+<script>
+  // Marks the section being read. Without scripts the links still work.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('nav[aria-label="Sections"] a')];
+  const linkOf = new Map(links.map((link) => [link.hash.slice(1), link]));
+
+  const observer = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      const link = linkOf.get(target.id);
+      if (isIntersecting) link?.setAttribute('aria-current', 'true');
+      else link?.removeAttribute('aria-current');
+    }
+  }, { rootMargin: '-45% 0px -54% 0px' });
+
+  for (const id of linkOf.keys()) {
+    const section = document.getElementById(id);
+    if (section) observer.observe(section);
+  }
+</script>
+
+<style>
+  nav { position: sticky; top: 0; z-index: 2; border-block: var(--line); }
+  ul {
+    display: flex;
+    justify-content: space-between;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 clamp(8px, 3vw, 40px);
+    list-style: none;
+  }
+  a {
+    display: flex;
+    align-items: center;
+    min-height: 46px;
+    padding: 0 clamp(4px, 1vw, 14px);
+    font-size: clamp(17px, 1.6vw, 22px);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  a:hover { color: var(--mark); }
+  a[aria-current] { color: var(--mark); box-shadow: inset 0 -3px var(--mark); }
+</style>

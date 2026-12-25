@@ -80,6 +80,8 @@ const shareImage = new URL('/cartographer/share.jpg', Astro.site).href;
   h1, h2, p, ul, figure { margin: 0; }
   h1, h2 { font-weight: 400; }
   img, video { display: block; }
+  /* Keeps a section's top clear of the bar that stays in view */
+  section[id] { scroll-margin-top: 46px; }
   a { color: inherit; }
   :focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
 

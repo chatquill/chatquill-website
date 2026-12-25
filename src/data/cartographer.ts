@@ -2,6 +2,16 @@ export const TITLE = 'The Cartographer of Mauritius';
 export const DESCRIPTION =
   'A game about living on Mauritius in September 1598. Walk the shore of Grand Port, draw the animals and plants you meet, and fill the map.';
 
+/** The sections named in the bar under the first picture, in page order. */
+export const SECTIONS: { id: string; name: string }[] = [
+  { id: 'story', name: 'Story' },
+  { id: 'map', name: 'Map' },
+  { id: 'teaser', name: 'Teaser' },
+  { id: 'animals', name: 'Animals' },
+  { id: 'pictures', name: 'Pictures' },
+  { id: 'truth', name: 'Truth' },
+];
+
 /**
  * The public place to follow the game (a Steam page, for example).
  * While this is empty, the page only says that the game is in the making. Put a full
@@ -50,11 +60,11 @@ export interface GalleryPicture extends Picture {
 }
 
 export const GALLERY: GalleryPicture[] = [
-  { file: 'tortoise', alt: 'A giant tortoise walking between ebony trees', caption: 'The giant tortoise takes its time.', flex: '2 1 520px', width: 1400, height: 788, position: '25% 60%' },
+  { file: 'tortoise', alt: 'A giant tortoise walking over the leaves of the forest floor', caption: 'The giant tortoise takes its time.', flex: '2 1 520px', width: 1400, height: 788, position: '20% 70%' },
   { file: 'gecko', alt: 'A green day gecko on a fan palm leaf', caption: 'A day gecko on a palm leaf.', flex: '1 1 300px', width: 900, height: 919, position: '50% 55%' },
-  { file: 'red-rail', alt: 'A red rail beside a fallen trunk on the forest floor', caption: 'The red rail, by a fallen trunk.', flex: '1 1 300px', width: 1100, height: 619, position: '42% 60%' },
-  { file: 'stream', alt: 'A dark forest stream with green light on the water', caption: 'Sweet water, under the trees.', flex: '2 1 520px', width: 1400, height: 788, position: '60% 60%' },
-  { file: 'beach', alt: 'The apprentice by the drying racks on the shore', caption: 'Fish and a net, hung up to dry.', flex: '1 1 420px', width: 1200, height: 675, position: '45% 40%' },
+  { file: 'red-rail', alt: 'A red rail between a tree and a fallen trunk on the forest floor', caption: 'The red rail, by a fallen trunk.', flex: '1 1 300px', width: 1100, height: 619, position: '46% 60%' },
+  { file: 'waterfall', alt: 'A waterfall coming down a high cliff of dark rock into a pool', caption: 'Sweet water, off the high rocks.', flex: '2 1 520px', width: 1400, height: 788, position: '50% 50%' },
+  { file: 'captain', alt: 'The captain on the shore, looking out at his five ships', caption: 'The captain keeps an eye on his ships.', flex: '1 1 420px', width: 1200, height: 675, position: '40% 40%' },
   { file: 'rain', alt: 'The camp in the rain, with the cook at his fire', caption: 'Rain over the camp.', flex: '1 1 420px', width: 1200, height: 675, position: '55% 50%' },
 ];
 
@@ -103,6 +113,7 @@ export const INVENTED_THINGS: string[] = [
   'The desertion in this story is invented.',
   'You, the apprentice, are invented, and so is every word that people say.',
   'The stone cairns, and your climbs up the mountain, are invented. We found no word of them in the old accounts.',
+  'The waterfall in the picture, and the ravine around it, are invented.',
   'The voices of the animals are stand-ins or guesses. None is a recording of the real animal.',
   'The painted map was made with AI image generation over the real heights, and then edited.',
 ];

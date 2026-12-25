@@ -11,20 +11,20 @@
       Mountain, and the whole region around it is drawn. This is the map of the game: try it.
     </p>
   </div>
+  <div id="walk" class="doing" hidden>
+    <button type="button" class="button" data-tour>Walk for me</button>
+    <button type="button" class="button" data-again>Start again</button>
+    <p>You walk far quicker here than in the game.</p>
+  </div>
   <div class="sheet">
     <canvas
       tabindex="0"
       role="application"
-      aria-label="Map of Grand Port. Walk with the arrow keys, or press Walk for me below."
+      aria-label="Map of Grand Port. Walk with the arrow keys, or press Walk for me above."
       aria-describedby="map-note"
     ></canvas>
     <p id="map-note" role="status">Click or tap the paper, and you walk there.</p>
     <noscript><img src="/cartographer/img/map-grand-port.webp" alt="The painted map of Grand Port" width="1600" height="900" /></noscript>
-  </div>
-  <div class="doing" hidden>
-    <button type="button" class="button" data-tour>Walk for me</button>
-    <button type="button" class="button" data-again>Start again</button>
-    <p>You walk far quicker here than in the game.</p>
   </div>
   <div class="rule" aria-hidden="true"></div>
 </section>
@@ -81,12 +81,12 @@
     align-items: end;
     justify-content: space-between;
     gap: 22px 6vw;
-    padding: clamp(44px, 5vw, 80px) var(--pad) clamp(32px, 3vw, 48px);
+    padding: clamp(44px, 5vw, 80px) var(--pad) clamp(18px, 2vw, 30px);
   }
   .words p { flex: 1 1 320px; max-width: 600px; }
   .sheet { display: grid; border-block: var(--line); }
   .sheet > * { grid-area: 1 / 1; }
-  canvas { display: block; width: 100%; height: clamp(460px, 56.25vw, 1000px); cursor: pointer; }
+  canvas { display: block; width: 100%; height: clamp(460px, min(56.25vw, 100svh - 150px), 1000px); cursor: pointer; }
   canvas:focus-visible { outline-offset: -3px; }
   .sheet p {
     align-self: end;
@@ -102,8 +102,9 @@
     pointer-events: none;
   }
   .sheet img { width: 100%; height: auto; }
-  .doing { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; padding: 24px var(--pad); }
-  .doing[hidden] { display: none; }
+  .doing { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; padding: 18px var(--pad); scroll-margin-top: 46px; }
+  /* Keeps its place while the map loads, so the sheet does not jump */
+  .doing[hidden] { display: flex; visibility: hidden; }
   button { border: 0; font-family: inherit; cursor: pointer; }
   .doing p { font-size: 20px; font-style: italic; }
 </style>
