@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import GameBanner from '../components/GameBanner.astro';
 import HeroSection from '../components/HeroSection.astro';
 import ArticleCard from '../components/ArticleCard.astro';
 import TopicsSidebar from '../components/TopicsSidebar.astro';
@@ -47,6 +48,8 @@ const topics = topicDefs.map((t) => ({
     <TopicsSidebar topics={topics} />
 
     <main class="content-area" id="main">
+      <GameBanner />
+
       <HeroSection
         slug={featured.slug}
         title={featured.data.title}

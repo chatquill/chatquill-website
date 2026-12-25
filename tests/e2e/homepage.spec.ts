@@ -49,4 +49,13 @@ test.describe('Homepage', () => {
   test('shows the footer', async ({ page }) => {
     await expect(page.locator('footer')).toBeVisible();
   });
+
+  test('a banner at the top leads to the game page', async ({ page }) => {
+    await page.goto('/');
+    const banner = page.getByRole('link', { name: /See the game/ });
+    await expect(banner).toBeInViewport();
+    await banner.click();
+    await expect(page).toHaveURL(/\/cartographer\/?$/);
+    await expect(page.locator('h1')).toContainText('The Cartographer');
+  });
 });
