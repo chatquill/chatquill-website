@@ -111,7 +111,9 @@
     font-size: 20px;
     line-height: 1.3;
   }
-  /* Clear of the controls while it loads, and in front: Chrome paints a video with controls over its neighbours */
-  .playing p { align-self: start; position: relative; z-index: 1; }
+  /* In front of the video: a browser may paint a video over its neighbours (Safari, and Chrome once it has controls) */
+  button, p { position: relative; z-index: 1; }
+  /* Clear of the controls while it loads */
+  .playing p { align-self: start; }
   button[hidden], p[hidden] { display: none; }
 </style>

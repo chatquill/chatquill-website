@@ -87,6 +87,16 @@ test.describe('The Cartographer of Mauritius page', () => {
     await expect(page.locator('#teaser [role="status"]')).toHaveText('The teaser. One minute, with music.');
   });
 
+  test('keeps the play button in front of a video that the browser lifts over its neighbours', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/cartographer');
+    const play = page.getByRole('button', { name: 'Play the teaser' });
+    await expect(play).toBeVisible();
+    // Safari gives the video a layer of its own; no z-index is needed for that, a transform does the same here
+    await page.locator('#teaser video').evaluate((video: HTMLVideoElement) => { video.style.transform = 'translateZ(0)'; });
+    await play.click({ trial: true, timeout: 5000 });
+  });
+
   test('moves nothing by itself with reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/cartographer');
