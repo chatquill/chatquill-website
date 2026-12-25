@@ -2,6 +2,16 @@ export const TITLE = 'The Cartographer of Mauritius';
 export const DESCRIPTION =
   'A game about living on Mauritius in September 1598. Walk the shore of Grand Port, draw the animals and plants you meet, and fill the map.';
 
+/** The sections named in the bar under the first picture, in page order. */
+export const SECTIONS: { id: string; name: string }[] = [
+  { id: 'story', name: 'Story' },
+  { id: 'map', name: 'Map' },
+  { id: 'teaser', name: 'Teaser' },
+  { id: 'animals', name: 'Animals' },
+  { id: 'pictures', name: 'Pictures' },
+  { id: 'truth', name: 'Truth' },
+];
+
 /**
  * The public place to follow the game (a Steam page, for example).
  * While this is empty, the page only says that the game is in the making. Put a full

@@ -7,6 +7,7 @@ import Gallery from '../components/cartographer/Gallery.astro';
 import Hero from '../components/cartographer/Hero.astro';
 import MapSheet from '../components/cartographer/MapSheet.astro';
 import Scene from '../components/cartographer/Scene.astro';
+import Sections from '../components/cartographer/Sections.astro';
 import Story from '../components/cartographer/Story.astro';
 import Teaser from '../components/cartographer/Teaser.astro';
 import Truth from '../components/cartographer/Truth.astro';
@@ -14,15 +15,16 @@ import { DESCRIPTION, TITLE } from '../data/cartographer';
 ---
 <CartographerLayout title={TITLE} description={DESCRIPTION} path="/cartographer">
   <Hero />
+  <Sections />
   <main>
     <Story />
+    <MapSheet />
     <Teaser />
     <Scene title="Walk." picture="forest" alt="Sunlight on the floor of the ebony forest" height="clamp(620px, 58vw, 1080px)">
       Along the beach, under the ebony, up the streams to the high rocks. The land is shaped from the real Grand Port,
       and Lion Mountain stands where it stands today.
     </Scene>
     <Draw />
-    <MapSheet />
     <Scene
       title="Live."
       picture="camp-dusk"

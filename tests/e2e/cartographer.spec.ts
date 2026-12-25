@@ -16,7 +16,8 @@ test.describe('The Cartographer of Mauritius page', () => {
     await page.goto('/cartographer');
     await expect(page).toHaveTitle('The Cartographer of Mauritius');
     await expect(page.locator('h1')).toContainText('The Cartographer');
-    await expect(page.locator('nav')).toHaveCount(0);
+    await expect(page.locator('nav')).toHaveCount(1);
+    await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://chatquill.dev/cartographer');
   });
 
@@ -78,6 +79,14 @@ test.describe('The Cartographer of Mauritius page', () => {
     await expect(note).toHaveText('The teaser could not be loaded. Please try again later.');
   });
 
+  test('does not call the teaser broken on a phone, where the large file is skipped', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/cartographer');
+    await page.locator('#teaser').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    await expect(page.locator('#teaser [role="status"]')).toHaveText('The teaser. One minute, with music.');
+  });
+
   test('moves nothing by itself with reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/cartographer');
@@ -92,7 +101,34 @@ test.describe('The Cartographer of Mauritius page', () => {
     await expect(page.getByRole('link', { name: 'Follow the game' })).toHaveCount(0);
   });
 
+  test('leads to the map from the first screen', async ({ page }) => {
+    await page.goto('/cartographer');
+    await page.getByRole('link', { name: 'Try the map' }).click();
+    await expect(page.getByRole('button', { name: 'Walk for me' })).toBeInViewport();
+    // The whole sheet is in view, with the walker on it, not only blank paper
+    await expect(page.locator('#map canvas')).toBeInViewport({ ratio: 0.98 });
+  });
+
+  for (const width of [375, 1440]) {
+    test(`leads to every section from the bar at ${width} pixels, and marks it`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/cartographer');
+      const links = page.getByRole('navigation', { name: 'Sections' }).getByRole('link');
+      const targets = await links.evaluateAll((els) => (els as HTMLAnchorElement[]).map((el) => el.hash));
+      expect(targets.length).toBeGreaterThan(0);
+      for (const [i, target] of targets.entries()) {
+        await links.nth(i).click();
+        await expect(links.nth(i)).toHaveAttribute('aria-current', 'true');
+        // Its top stands right under the bar, never behind it
+        await expect.poll(() => page.locator(target).evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBeGreaterThanOrEqual(45);
+        await expect(links.nth(i)).toBeInViewport();
+      }
+    });
+  }
+
   test('lets a visitor discover the map by click, by key and by itself', async ({ page }) => {
+    // High enough to show the sheet uncut, so that a place on it is a place on the map
+    await page.setViewportSize({ width: 1280, height: 1000 });
     await page.goto('/cartographer');
     const map = page.locator('#map canvas');
     const note = page.locator('#map [role="status"]');

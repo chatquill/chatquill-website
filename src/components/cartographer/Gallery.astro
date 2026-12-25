@@ -1,7 +1,7 @@
 ---
 import { GALLERY } from '../../data/cartographer';
 ---
-<section class="gallery" aria-label="Pictures from the game">
+<section id="pictures" class="gallery" aria-label="Pictures from the game">
   {GALLERY.map(({ file, alt, caption, width, height, flex, position }) => (
     <figure style={`flex: ${flex}`}>
       <img
